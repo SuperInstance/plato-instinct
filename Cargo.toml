@@ -1,0 +1,7 @@
+[package]
+name = "plato-instinct"
+version = "0.1.0"
+edition = "2021"
+description = "Unified instinct engine for PLATO agents — flux-instinct + cuda-genepool merged, enforced by plato-constraints assertions"
+
+[dependencies]
