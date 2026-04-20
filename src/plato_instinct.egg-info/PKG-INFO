@@ -1,0 +1,6 @@
+Metadata-Version: 2.4
+Name: plato-instinct
+Version: 0.1.0
+Summary: Instinct — pre-check reflexes, pattern matching, automatic responses
+License: MIT
+Requires-Python: >=3.8
