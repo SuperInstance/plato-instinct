@@ -1,5 +1,8 @@
 # plato-instinct
 
+[![crates.io](https://img.shields.io/crates/v/plato-instinct)](https://crates.io/crates/plato-instinct) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+
 Unified instinct engine for PLATO agents — pre-trained reflexes that don't require reasoning.
 
 ## What It Does
