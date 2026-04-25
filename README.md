@@ -1,22 +1,27 @@
 # plato-instinct
 
-18 agent instincts with constraint grammar: MUST, SHOULD, CANNOT, MAY.
+Unified instinct engine for PLATO agents — pre-trained reflexes that don't require reasoning.
 
-## Why
+## What It Does
 
-PLATO agents need more than system prompts — they need *instincts*. Not rules to follow, but drives that shape behavior. Survive, Flee, Defend, Perceive, Navigate, Cooperate, Teach, Learn, Curious, Explore, Evolve, and 7 more.
+Instincts are pre-computed responses that agents execute without deliberation. Like human reflexes, they're fast but inflexible.
 
-Merges `flux-instinct` (Oracle1) + `cuda-genepool` (JC1) into one grammar with 45 constraint assertions.
+- **Reflex Registration** — Define stimulus-response pairs
+- **Priority Queues** — Higher-priority instincts fire first
+- **Override** — Reasoning can suppress instinct responses
+- **Learning** — Instincts strengthen with successful use
 
-## Usage
+## Installation
 
-```rust
-use plato_instinct::{Instinct, InstinctEngine};
-
-let mut engine = InstinctEngine::new();
-engine.assert(Instinct::Survive, Constraint::Must);
-engine.assert(Instinct::Curious, Constraint::Should);
-let actions = engine.tick(&context);
+```toml
+[dependencies]
+plato-instinct = "0.1.0"
 ```
 
-Zero dependencies. `cargo add plato-instinct`
+## Part of the Cocapn Fleet
+
+Used by all fleet agents for fast, reliable responses to common situations.
+
+## License
+
+MIT
