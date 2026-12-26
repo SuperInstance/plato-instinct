@@ -59,12 +59,22 @@ impl Instinct {
     pub fn source(&self) -> &'static str {
         match self {
             Instinct::Survive | Instinct::Cooperate => "both",
-            Instinct::Flee | Instinct::Guard | Instinct::Report
-            | Instinct::Hoard | Instinct::Teach | Instinct::Curious
-            | Instinct::Mourn | Instinct::Evolve => "flux-instinct",
-            Instinct::Defend | Instinct::Perceive | Instinct::Navigate
-            | Instinct::Rest | Instinct::Communicate | Instinct::Share
-            | Instinct::Learn | Instinct::Explore => "cuda-genepool",
+            Instinct::Flee
+            | Instinct::Guard
+            | Instinct::Report
+            | Instinct::Hoard
+            | Instinct::Teach
+            | Instinct::Curious
+            | Instinct::Mourn
+            | Instinct::Evolve => "flux-instinct",
+            Instinct::Defend
+            | Instinct::Perceive
+            | Instinct::Navigate
+            | Instinct::Rest
+            | Instinct::Communicate
+            | Instinct::Share
+            | Instinct::Learn
+            | Instinct::Explore => "cuda-genepool",
         }
     }
 
@@ -128,10 +138,10 @@ impl fmt::Display for Severity {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enforcement {
-    Must,     // Critical violations — MUST act
-    Should,   // Normal violations — SHOULD act, warning if not
-    Cannot,   // Constraint — MUST NOT violate (e.g., Mourn only once)
-    May,      // Optional — tracked but not enforced
+    Must,   // Critical violations — MUST act
+    Should, // Normal violations — SHOULD act, warning if not
+    Cannot, // Constraint — MUST NOT violate (e.g., Mourn only once)
+    May,    // Optional — tracked but not enforced
 }
 
 impl fmt::Display for Enforcement {
@@ -156,7 +166,12 @@ pub struct Assertion {
 }
 
 impl Assertion {
-    pub fn new(instinct: Instinct, enforcement: Enforcement, description: &str, condition: &str) -> Self {
+    pub fn new(
+        instinct: Instinct,
+        enforcement: Enforcement,
+        description: &str,
+        condition: &str,
+    ) -> Self {
         Self {
             instinct,
             enforcement,
@@ -171,13 +186,13 @@ impl Assertion {
 /// Input state for a single tick.
 #[derive(Debug, Clone, Copy)]
 pub struct State {
-    pub energy: f32,       // 0.0-1.0
-    pub threat: f32,       // 0.0-1.0
-    pub trust: f32,        // 0.0-1.0
+    pub energy: f32, // 0.0-1.0
+    pub threat: f32, // 0.0-1.0
+    pub trust: f32,  // 0.0-1.0
     pub peer_alive: bool,
     pub has_work: bool,
     pub idle_cycles: u32,
-    pub capacity: f32,     // 0.0-1.0, available processing capacity
+    pub capacity: f32, // 0.0-1.0, available processing capacity
 }
 
 impl Default for State {
@@ -199,7 +214,7 @@ impl Default for State {
 #[derive(Debug, Clone)]
 pub struct Reflex {
     pub instinct: Instinct,
-    pub urgency: f32,       // 0.0-1.0
+    pub urgency: f32, // 0.0-1.0
     pub severity: Severity,
     pub assertion: Assertion,
     pub reason: String,
@@ -209,16 +224,16 @@ pub struct Reflex {
 
 #[derive(Debug, Clone, Copy)]
 pub struct Thresholds {
-    pub energy_critical: f32,    // default 0.15
-    pub energy_low: f32,         // default 0.4
-    pub energy_tired: f32,       // default 0.6
-    pub threat_high: f32,        // default 0.7
-    pub trust_cooperate: f32,    // default 0.6
-    pub trust_teach: f32,        // default 0.8
-    pub curiosity_interval: u32, // default 100
+    pub energy_critical: f32,      // default 0.15
+    pub energy_low: f32,           // default 0.4
+    pub energy_tired: f32,         // default 0.6
+    pub threat_high: f32,          // default 0.7
+    pub trust_cooperate: f32,      // default 0.6
+    pub trust_teach: f32,          // default 0.8
+    pub curiosity_interval: u32,   // default 100
     pub exploration_interval: u32, // default 200
-    pub evolve_interval: u32,    // default 500
-    pub sensory_gap: f32,        // default 0.5
+    pub evolve_interval: u32,      // default 500
+    pub sensory_gap: f32,          // default 0.5
 }
 
 impl Default for Thresholds {
@@ -277,7 +292,10 @@ impl InstinctEngine {
                     "Agent MUST survive — energy at critical level",
                     &format!("energy <= {}", self.thresholds.energy_critical),
                 ),
-                reason: format!("energy {:.3} <= critical {:.3}", state.energy, self.thresholds.energy_critical),
+                reason: format!(
+                    "energy {:.3} <= critical {:.3}",
+                    state.energy, self.thresholds.energy_critical
+                ),
             });
         }
 
@@ -293,7 +311,10 @@ impl InstinctEngine {
                     "Agent MUST flee — threat exceeds threshold",
                     &format!("threat > {}", self.thresholds.threat_high),
                 ),
-                reason: format!("threat {:.3} > high {:.3}", state.threat, self.thresholds.threat_high),
+                reason: format!(
+                    "threat {:.3} > high {:.3}",
+                    state.threat, self.thresholds.threat_high
+                ),
             });
         }
 
@@ -339,7 +360,10 @@ impl InstinctEngine {
                     Instinct::Perceive,
                     Enforcement::Should,
                     "Agent SHOULD perceive — idle with processing capacity",
-                    &format!("NOT has_work AND capacity > {}", self.thresholds.sensory_gap),
+                    &format!(
+                        "NOT has_work AND capacity > {}",
+                        self.thresholds.sensory_gap
+                    ),
                 ),
                 reason: "idle cycles available for perception".to_string(),
             });
@@ -378,7 +402,9 @@ impl InstinctEngine {
         }
 
         // 7. Hoard — LOW: energy below comfortable but not critical
-        if state.energy <= self.thresholds.energy_low && state.energy > self.thresholds.energy_critical {
+        if state.energy <= self.thresholds.energy_low
+            && state.energy > self.thresholds.energy_critical
+        {
             reflexes.push(Reflex {
                 instinct: Instinct::Hoard,
                 urgency: (self.thresholds.energy_low - state.energy) * 0.5,
@@ -387,14 +413,20 @@ impl InstinctEngine {
                     Instinct::Hoard,
                     Enforcement::Should,
                     "Agent SHOULD hoard resources when energy is low",
-                    &format!("energy <= {} AND energy > {}", self.thresholds.energy_low, self.thresholds.energy_critical),
+                    &format!(
+                        "energy <= {} AND energy > {}",
+                        self.thresholds.energy_low, self.thresholds.energy_critical
+                    ),
                 ),
                 reason: "energy below comfortable level".to_string(),
             });
         }
 
         // 8. Rest — LOW: tired but not critical
-        if state.energy < self.thresholds.energy_tired && state.energy > self.thresholds.energy_critical && !state.has_work {
+        if state.energy < self.thresholds.energy_tired
+            && state.energy > self.thresholds.energy_critical
+            && !state.has_work
+        {
             reflexes.push(Reflex {
                 instinct: Instinct::Rest,
                 urgency: (self.thresholds.energy_tired - state.energy) * 0.3,
@@ -490,7 +522,11 @@ impl InstinctEngine {
         }
 
         // 14. Curious — LOW: periodic idle exploration
-        if state.idle_cycles > 0 && state.idle_cycles % self.thresholds.curiosity_interval == 0 {
+        if state.idle_cycles > 0
+            && state
+                .idle_cycles
+                .is_multiple_of(self.thresholds.curiosity_interval)
+        {
             reflexes.push(Reflex {
                 instinct: Instinct::Curious,
                 urgency: 0.15,
@@ -506,7 +542,11 @@ impl InstinctEngine {
         }
 
         // 15. Explore — LOW: periodic idle exploration (less frequent)
-        if state.idle_cycles > 0 && state.idle_cycles % self.thresholds.exploration_interval == 0 {
+        if state.idle_cycles > 0
+            && state
+                .idle_cycles
+                .is_multiple_of(self.thresholds.exploration_interval)
+        {
             reflexes.push(Reflex {
                 instinct: Instinct::Explore,
                 urgency: 0.1,
@@ -515,7 +555,10 @@ impl InstinctEngine {
                     Instinct::Explore,
                     Enforcement::May,
                     "Agent MAY explore new territory on idle schedule",
-                    &format!("idle_cycles % {} == 0", self.thresholds.exploration_interval),
+                    &format!(
+                        "idle_cycles % {} == 0",
+                        self.thresholds.exploration_interval
+                    ),
                 ),
                 reason: format!("exploration trigger at {} idle cycles", state.idle_cycles),
             });
@@ -526,7 +569,11 @@ impl InstinctEngine {
         // External caller should use peer_died(peer_id) method instead
 
         // 17. Evolve — RARE: very periodic idle evolution
-        if state.idle_cycles > 0 && state.idle_cycles % self.thresholds.evolve_interval == 0 {
+        if state.idle_cycles > 0
+            && state
+                .idle_cycles
+                .is_multiple_of(self.thresholds.evolve_interval)
+        {
             reflexes.push(Reflex {
                 instinct: Instinct::Evolve,
                 urgency: 0.05,
@@ -542,7 +589,11 @@ impl InstinctEngine {
         }
 
         // Sort by urgency descending (critical first)
-        reflexes.sort_by(|a, b| b.urgency.partial_cmp(&a.urgency).unwrap_or(std::cmp::Ordering::Equal));
+        reflexes.sort_by(|a, b| {
+            b.urgency
+                .partial_cmp(&a.urgency)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
 
         reflexes
     }
@@ -628,36 +679,58 @@ mod tests {
     #[test]
     fn test_all_instincts_have_source() {
         for i in Instinct::all() {
-            assert!(matches!(i.source(), "both" | "flux-instinct" | "cuda-genepool"));
+            assert!(matches!(
+                i.source(),
+                "both" | "flux-instinct" | "cuda-genepool"
+            ));
         }
     }
 
     #[test]
     fn test_shared_instincts() {
-        let both_count = Instinct::all().iter().filter(|i| i.source() == "both").count();
+        let both_count = Instinct::all()
+            .iter()
+            .filter(|i| i.source() == "both")
+            .count();
         assert_eq!(both_count, 2); // Survive, Cooperate
     }
 
     #[test]
     fn test_survive_critical() {
         let mut engine = InstinctEngine::new();
-        let state = State { energy: 0.1, threat: 0.0, ..Default::default() };
+        let state = State {
+            energy: 0.1,
+            threat: 0.0,
+            ..Default::default()
+        };
         let reflexes = engine.tick(&state);
-        assert!(reflexes.iter().any(|r| r.instinct == Instinct::Survive && r.severity == Severity::Critical));
+        assert!(reflexes
+            .iter()
+            .any(|r| r.instinct == Instinct::Survive && r.severity == Severity::Critical));
     }
 
     #[test]
     fn test_flee_high_threat() {
         let mut engine = InstinctEngine::new();
-        let state = State { energy: 0.8, threat: 0.9, ..Default::default() };
+        let state = State {
+            energy: 0.8,
+            threat: 0.9,
+            ..Default::default()
+        };
         let reflexes = engine.tick(&state);
-        assert!(reflexes.iter().any(|r| r.instinct == Instinct::Flee && r.severity == Severity::High));
+        assert!(reflexes
+            .iter()
+            .any(|r| r.instinct == Instinct::Flee && r.severity == Severity::High));
     }
 
     #[test]
     fn test_defend_under_attack() {
         let mut engine = InstinctEngine::new();
-        let state = State { energy: 0.7, threat: 0.5, ..Default::default() };
+        let state = State {
+            energy: 0.7,
+            threat: 0.5,
+            ..Default::default()
+        };
         let reflexes = engine.tick(&state);
         assert!(reflexes.iter().any(|r| r.instinct == Instinct::Defend));
     }
@@ -665,7 +738,12 @@ mod tests {
     #[test]
     fn test_guard_with_work() {
         let mut engine = InstinctEngine::new();
-        let state = State { energy: 0.7, threat: 0.0, has_work: true, ..Default::default() };
+        let state = State {
+            energy: 0.7,
+            threat: 0.0,
+            has_work: true,
+            ..Default::default()
+        };
         let reflexes = engine.tick(&state);
         assert!(reflexes.iter().any(|r| r.instinct == Instinct::Guard));
     }
@@ -673,7 +751,11 @@ mod tests {
     #[test]
     fn test_cooperate_high_trust() {
         let mut engine = InstinctEngine::new();
-        let state = State { energy: 0.7, trust: 0.9, ..Default::default() };
+        let state = State {
+            energy: 0.7,
+            trust: 0.9,
+            ..Default::default()
+        };
         let reflexes = engine.tick(&state);
         assert!(reflexes.iter().any(|r| r.instinct == Instinct::Cooperate));
     }
@@ -681,7 +763,10 @@ mod tests {
     #[test]
     fn test_mourn_once_only() {
         let mut engine = InstinctEngine::new();
-        let _state = State { peer_alive: false, ..Default::default() };
+        let _state = State {
+            peer_alive: false,
+            ..Default::default()
+        };
 
         // First death → mourn
         let r1 = engine.peer_died(42);
@@ -700,7 +785,10 @@ mod tests {
     #[test]
     fn test_evolve_periodic() {
         let mut engine = InstinctEngine::new();
-        let state = State { idle_cycles: 500, ..Default::default() };
+        let state = State {
+            idle_cycles: 500,
+            ..Default::default()
+        };
         let reflexes = engine.tick(&state);
         assert!(reflexes.iter().any(|r| r.instinct == Instinct::Evolve));
     }
@@ -708,7 +796,10 @@ mod tests {
     #[test]
     fn test_curious_periodic() {
         let mut engine = InstinctEngine::new();
-        let state = State { idle_cycles: 100, ..Default::default() };
+        let state = State {
+            idle_cycles: 100,
+            ..Default::default()
+        };
         let reflexes = engine.tick(&state);
         assert!(reflexes.iter().any(|r| r.instinct == Instinct::Curious));
     }
@@ -716,7 +807,11 @@ mod tests {
     #[test]
     fn test_reflexes_sorted_by_urgency() {
         let mut engine = InstinctEngine::new();
-        let state = State { energy: 0.1, threat: 0.9, ..Default::default() };
+        let state = State {
+            energy: 0.1,
+            threat: 0.9,
+            ..Default::default()
+        };
         let reflexes = engine.tick(&state);
         for i in 1..reflexes.len() {
             assert!(reflexes[i - 1].urgency >= reflexes[i].urgency);
@@ -726,7 +821,11 @@ mod tests {
     #[test]
     fn test_highest_priority_is_first() {
         let mut engine = InstinctEngine::new();
-        let state = State { energy: 0.1, threat: 0.9, ..Default::default() };
+        let state = State {
+            energy: 0.1,
+            threat: 0.9,
+            ..Default::default()
+        };
         let reflexes = engine.tick(&state);
         if let Some(hp) = InstinctEngine::highest_priority(&reflexes) {
             assert_eq!(hp.instinct, reflexes[0].instinct);
@@ -740,10 +839,13 @@ mod tests {
         // Default state triggers a subset; plus the always-included Mourn definition
         // The important thing is it doesn't panic and returns assertions
         assert!(assertions.len() >= 3); // at minimum: Survive is not triggered (energy=0.7), but Learn, Cooperate etc are
-        // Verify all assertions have valid enforcement
+                                        // Verify all assertions have valid enforcement
         for a in &assertions {
             match a.enforcement {
-                Enforcement::Must | Enforcement::Should | Enforcement::Cannot | Enforcement::May => {}
+                Enforcement::Must
+                | Enforcement::Should
+                | Enforcement::Cannot
+                | Enforcement::May => {}
             }
         }
     }
@@ -758,12 +860,18 @@ mod tests {
         let mut engine = InstinctEngine::with_thresholds(thresholds);
 
         // Energy 0.2 should trigger survive with custom threshold
-        let state = State { energy: 0.2, ..Default::default() };
+        let state = State {
+            energy: 0.2,
+            ..Default::default()
+        };
         let reflexes = engine.tick(&state);
         assert!(reflexes.iter().any(|r| r.instinct == Instinct::Survive));
 
         // Threat 0.6 should trigger flee with custom threshold
-        let state2 = State { threat: 0.6, ..Default::default() };
+        let state2 = State {
+            threat: 0.6,
+            ..Default::default()
+        };
         let reflexes2 = engine.tick(&state2);
         assert!(reflexes2.iter().any(|r| r.instinct == Instinct::Flee));
     }
@@ -772,8 +880,24 @@ mod tests {
     fn test_no_panic_at_boundaries() {
         let mut engine = InstinctEngine::new();
         let extremes = [
-            State { energy: 0.0, threat: 1.0, trust: 1.0, peer_alive: true, has_work: true, idle_cycles: u32::MAX, capacity: 1.0 },
-            State { energy: 1.0, threat: 0.0, trust: 0.0, peer_alive: false, has_work: false, idle_cycles: 0, capacity: 0.0 },
+            State {
+                energy: 0.0,
+                threat: 1.0,
+                trust: 1.0,
+                peer_alive: true,
+                has_work: true,
+                idle_cycles: u32::MAX,
+                capacity: 1.0,
+            },
+            State {
+                energy: 1.0,
+                threat: 0.0,
+                trust: 0.0,
+                peer_alive: false,
+                has_work: false,
+                idle_cycles: 0,
+                capacity: 0.0,
+            },
         ];
         for state in extremes {
             let _ = engine.tick(&state);
